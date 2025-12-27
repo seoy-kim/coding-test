@@ -1,0 +1,66 @@
+```java
+class Solution {
+    public int solution(int storage, int usage, int[] change) {
+        int total_usage = 0;
+        for(int i=0; i<change.length; i++){
+            usage += total_usage * change[i] / 100;
+            total_usage += usage;
+            if(total_usage > storage){
+                return i;
+            }
+        }
+        return -1;
+    }
+}
+```
+
+지금 코드가 “거의 맞아 보이는데” 안 되는 핵심 이유가 있어.
+
+---
+
+## 변화율을 **total_usage(누적 사용량)** 에 적용하고 있음 (이게 결정적 오류)
+
+문제에서 `change[i]`는 **“해당 월의 사용량이 전 달 사용량 대비 몇 % 변했는지”**야.
+
+즉 변화율은 **지난달 사용량(= usage)** 에 적용돼야 하는데, 너는:
+
+```java
+usage += total_usage * change[i] / 100;
+```
+
+처럼 **누적 사용량(total_usage)** 에 퍼센트를 적용하고 있어.
+
+그래서 첫 달에 `total_usage`가 0이면,
+
+* change가 10%여도 `usage`가 **아예 안 바뀜** (0 * 10% = 0)
+  → 이 순간부터 결과가 문제 의도와 완전히 달라져.
+
+✅ 변화율은 이런 식으로 “월 사용량” 자체를 업데이트해야 해:
+
+* 개념: `이번달 usage = 지난달 usage * (1 + change[i]/100)`
+* 정수로 쓰면 보통: `usage = usage * (100 + change[i]) / 100`
+
+(감소도 `change[i]`가 음수면 자동으로 처리됨)
+
+---
+
+### 한 줄로 요약
+
+* `change`는 **누적(total_usage)** 이 아니라 **지난달 usage**에 적용해야 함
+
+# 정답:
+```java
+class Solution {
+    public int solution(int storage, int usage, int[] change) {
+        int total_usage = 0;
+        for(int i=0; i<change.length; i++){
+            usage += usage * change[i] / 100;
+            total_usage += usage;
+            if(total_usage > storage){
+                return i;
+            }
+        }
+        return -1;
+    }
+}
+```

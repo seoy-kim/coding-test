@@ -1,0 +1,119 @@
+```java
+import java.util.Scanner;
+
+public class Solution {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        int number = sc.nextInt();
+        int answer = 0;
+        
+        for(int i=0; i<number; i++){ // 이 부분
+            answer += number % 100;
+            number /= 100;
+        }
+
+        System.out.println(answer);
+    }
+}
+```
+
+네 풀이는 **거의 항상 틀려**(정확히는 “우연히 맞을 때만 맞는” 코드)야. 이유는 딱 하나:
+
+## 왜 틀리냐
+
+너는 반복 조건을 이렇게 잡았지:
+
+```java
+for (int i=0; i<number; i++)
+```
+
+근데 **number를 루프 안에서 계속 바꾸고 있어**:
+
+```java
+number /= 100;
+```
+
+즉, **반복 조건에 쓰는 변수(number)를 루프 안에서 줄여버리는 구조**라서,
+반복 횟수가 입력값에 따라 안정적으로 결정되지 않아.
+
+### 예시로 감 잡기 (4859 넣으면)
+
+* 시작: `number=4859`, `i=0`, 조건 `0 < 4859` → 실행
+
+  * answer += 59
+  * number = 48
+* 다음: `i=1`, 조건 `1 < 48` → 실행
+
+  * answer += 48
+  * number = 0
+* 다음: `i=2`, 조건 `2 < 0` → 종료
+
+이 케이스는 “운 좋게” 맞아 떨어질 수 있어.
+근데 입력이 달라지면 이상해져.
+
+### 예시 (입력이 1이면?)
+
+* `number=1`
+* `for (i=0; i<1; i++)` 딱 1번만 돈다
+
+  * answer += 1%100 = 1
+  * number=0
+    끝 → 이건 맞을 수도 있지
+
+### 예시 (입력이 100이면?)
+
+* `number=100`
+* i=0: answer += 0, number=1
+* i=1: 조건 `1 < 1` false → 종료
+  결과 answer=0
+  근데 while 풀이는 0 + 1 해서 answer=1이 되니까 **차이 발생**.
+
+## 왜 while이 정답 패턴이냐
+
+이 문제의 핵심 반복 조건은 “몇 번 반복할지”가 아니라:
+
+> **number가 0이 될 때까지 계속 잘라라**
+
+라서,
+
+```java
+while (number > 0)
+```
+
+가 정확해.
+
+---
+
+## for로도 맞게 쓰려면
+
+for를 쓰고 싶으면 반복 조건을 `number`가 아니라 **별도의 변수**로 두거나,
+아예 이렇게 “조건을 number로” 걸면 돼:
+
+```java
+for (; number > 0; number /= 100) { ... }
+```
+
+---
+
+정리: **네 풀이는 일반적으로 틀린 풀이가 맞고**,
+while 풀이가 문제 의도에 맞는 정석이야.
+
+# 정답:
+```java
+import java.util.Scanner;
+
+public class Solution {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        int number = sc.nextInt();
+        int answer = 0;
+
+        while(number > 0){ // 이 부분
+            answer += number % 100;
+            number /= 100;
+        }
+
+        System.out.println(answer);
+    }
+}
+```

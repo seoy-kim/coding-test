@@ -1,0 +1,62 @@
+```java
+import java.util.Scanner;
+
+public class Solution {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        String code = sc.next();
+        String lastFourWords = code.substring(code.length()-4, code.length());
+        
+        if(lastFourWords.equals("_eye")){
+            System.out.println("Ophthalmologyc");
+        }
+        else if(lastFourWords.equals("head")){
+            System.out.println("Neurosurgery");
+        }
+        else if(lastFourWords.equals("infl")){
+            System.out.println("Orthopedics");
+        }
+        else if(lastFourWords.equals("skin")){
+            System.out.println("Dermatology");
+        }
+        else{
+            System.out.println("direct recommendation");
+        }
+    }
+}
+```
+
+## NullPointerException 방지 (안전한 코드)
+만약 lastFourWords 변수에 값이 들어있지 않고 null인 상태라면, 위 코드는 에러(NullPointerException)를 발생시키며 프로그램이 멈출 수 있습니다. 이를 방지하기 위해 **문자열 리터럴을 앞**에 두는 것을 권장합니다.
+
+* 수정 전: `if(lastFourWords.equals("_eye"))` (위험할 수 있음)
+* 수정 후: `if("_eye".equals(lastFourWords))` (안전함 - lastFourWords가 null이어도 에러 없이 false 반환)
+
+# 정답:
+```java
+import java.util.Scanner;
+
+public class Solution {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        String code = sc.next();
+        String lastFourWords = code.substring(code.length()-4, code.length());
+
+        if(lastFourWords.equals("_eye")){
+            System.out.println("Ophthalmologyc");
+        }
+        else if("head".equals(lastFourWords)){
+            System.out.println("Neurosurgery");
+        }
+        else if("infl".equals(lastFourWords)){
+            System.out.println("Orthopedics");
+        }
+        else if("skin".equals(lastFourWords)){
+            System.out.println("Dermatology");
+        }
+        else{
+            System.out.println("direct recommendation");
+        }
+    }
+}
+```
